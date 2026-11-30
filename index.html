@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Release Signoff Auditor</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            border: 1px solid #3c3c3c;
+            color: #d4d4d4;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #555;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Agentic Release Signoff Auditor</h1>
+    <textarea id="input" rows="10" cols="50">
+{
+    "test_results": {
+        "unit": 90,
+        "integration": 85,
+        "system": 95
+    },
+    "metrics": {
+        "defects": 10,
+        "lines_of_code": 1000
+    },
+    "blockers": [
+        {"id": 1, "status": "closed"},
+        {"id": 2, "status": "open"}
+    ]
+}
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        document.getElementById('run').addEventListener('click', run);
+        window.onload = run;
+
+        function run() {
+            const input = document.getElementById('input').value;
+            const data = JSON.parse(input);
+            const coverage = (data.test_results.unit + data.test_results.integration + data.test_results.system) / 3;
+            const ddr = data.metrics.defects / data.metrics.lines_of_code;
+            const openBlockers = data.blockers.some(blocker => blocker.status !== 'closed');
+            const verdict = coverage > 90 && ddr < 0.01 && !openBlockers ? 'approved' : 'rejected';
+            document.getElementById('output').textContent = JSON.stringify({
+                coverage,
+                ddr,
+                openBlockers,
+                verdict
+            }, null, 2);
+        }
+    </script>
+</body>
+</html>
